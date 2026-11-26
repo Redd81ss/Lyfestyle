@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Personal Life OS">
+  <!-- Иконка-источник для генерации PWA-ассетов: фон залит полностью, без прозрачных полей. -->
+  <rect width="512" height="512" fill="#14161a" />
+  <circle cx="246" cy="270" r="108" fill="none" stroke="#f6f7f9" stroke-width="26" stroke-linecap="round" opacity="0.94" />
+  <path d="M246 166v104l72 40" fill="none" stroke="#f6f7f9" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" opacity="0.94" />
+  <circle cx="374" cy="138" r="34" fill="#3b82f6" />
+</svg>

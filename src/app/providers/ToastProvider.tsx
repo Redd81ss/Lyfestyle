@@ -29,17 +29,22 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const notify = useCallback(
     (input: ToastInput) => {
+      const durationMs = input.durationMs === undefined ? AUTO_DISMISS_MS : input.durationMs;
       const item: ToastItem = {
         id: createEntityId(),
         title: input.title,
         variant: input.variant ?? 'info',
+        durationMs,
         ...(input.description ? { description: input.description } : {}),
+        ...(input.action ? { action: input.action } : {}),
       };
 
       setToasts((current) => [...current.slice(-(MAX_VISIBLE_TOASTS - 1)), item]);
 
-      const timer = window.setTimeout(() => dismiss(item.id), AUTO_DISMISS_MS);
-      timersRef.current.set(item.id, timer);
+      if (durationMs !== null && durationMs > 0) {
+        const timer = window.setTimeout(() => dismiss(item.id), durationMs);
+        timersRef.current.set(item.id, timer);
+      }
     },
     [dismiss],
   );

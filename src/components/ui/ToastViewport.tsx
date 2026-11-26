@@ -33,6 +33,7 @@ export function ToastViewport({ toasts, onDismiss }: ToastViewportProps) {
     >
       {toasts.map((toast) => {
         const Icon = TOAST_ICONS[toast.variant];
+        const action = toast.action;
 
         return (
           <div
@@ -50,6 +51,19 @@ export function ToastViewport({ toasts, onDismiss }: ToastViewportProps) {
                 <p className="mt-0.5 break-words text-[12.5px] leading-snug text-ink-muted">
                   {toast.description}
                 </p>
+              ) : null}
+
+              {action ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onDismiss(toast.id);
+                    action.onClick();
+                  }}
+                  className="mt-2 inline-flex h-7 items-center rounded-md bg-accent px-2.5 text-[12px] font-medium text-accent-contrast transition-colors hover:bg-accent-hover"
+                >
+                  {action.label}
+                </button>
               ) : null}
             </div>
 

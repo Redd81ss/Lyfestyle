@@ -54,8 +54,8 @@ export function NotificationsSection() {
     });
   };
 
-  const handleTest = () => {
-    const shown = showTestNotification();
+  const handleTest = async () => {
+    const shown = await showTestNotification();
 
     notify(
       shown
@@ -80,9 +80,9 @@ export function NotificationsSection() {
       icon={Bell}
       footer={
         <p className="text-[11.5px] leading-snug text-ink-muted">
-          Планировщик напоминаний работает, пока вкладка приложения открыта: раз в 20 секунд он
-          проверяет события расписания, задачи и привычки. Для системных уведомлений разрешите
-          доступ в браузере.
+          Планировщик напоминаний работает, пока приложение открыто: раз в 20 секунд он проверяет
+          события расписания, задачи и привычки. Системные уведомления отправляются через
+          Service Worker, если он активен, — так они корректно работают на мобильных устройствах.
         </p>
       }
     >
@@ -120,7 +120,7 @@ export function NotificationsSection() {
         title="Напоминания"
         description={
           isGranted
-            ? 'Планировщик присылает напоминания о событиях, задачах и привычках, пока вкладка приложения открыта.'
+            ? 'Планировщик присылает напоминания о событиях, задачах и привычках, пока приложение открыто.'
             : 'Системные уведомления не разрешены — напоминания будут показаны внутри приложения.'
         }
         control={
@@ -140,7 +140,7 @@ export function NotificationsSection() {
             size="sm"
             variant="secondary"
             icon={BellRing}
-            onClick={handleTest}
+            onClick={() => void handleTest()}
             disabled={!isGranted}
           >
             Проверить уведомление

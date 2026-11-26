@@ -31,9 +31,10 @@ const MAX_NOTIFICATION_DESCRIPTION = 140;
 
 /**
  * Фоновые планировщики напоминаний расписания, задач, привычек и регулярных списаний.
- * Пока вкладка приложения открыта, раз в 20 секунд проверяют данные,
- * а на наступившее напоминание отправляют браузерное уведомление (Notification API)
- * и внутренний тост.
+ * Пока приложение открыто, раз в 20 секунд проверяют данные,
+ * а на наступившее напоминание отправляют системное уведомление
+ * (через активный Service Worker или Notification API) и внутренний тост.
+ * Клик по уведомлению открывает соответствующий раздел приложения.
  */
 export function ReminderProvider({ children }: { children: ReactNode }) {
   const { settings } = useSettings();
@@ -54,9 +55,10 @@ export function ReminderProvider({ children }: { children: ReactNode }) {
         ? ` ${event.description.slice(0, MAX_NOTIFICATION_DESCRIPTION)}`
         : '';
 
-      showNotification(`Расписание: ${event.title}`, {
+      void showNotification(`Расписание: ${event.title}`, {
         body: `${lead}. ${timeRange} · ${category.label}.${description}`,
         tag: reminder.key,
+        url: '/#/schedule',
       });
 
       notify({
@@ -89,7 +91,11 @@ export function ReminderProvider({ children }: { children: ReactNode }) {
 
       const body = parts.join(' · ');
 
-      showNotification(`${kindLabel}: ${task.title}`, { body, tag: key });
+      void showNotification(`${kindLabel}: ${task.title}`, {
+        body,
+        tag: key,
+        url: '/#/tasks',
+      });
 
       notify({
         variant: 'info',
@@ -113,7 +119,11 @@ export function ReminderProvider({ children }: { children: ReactNode }) {
       const { habit, key } = reminder;
       const body = `Привычка ещё не выполнена сегодня · ${getHabitGoalLabel(habit.goal).toLowerCase()}`;
 
-      showNotification(`Привычка: ${habit.title}`, { body, tag: key });
+      void showNotification(`Привычка: ${habit.title}`, {
+        body,
+        tag: key,
+        url: '/#/habits',
+      });
 
       notify({
         variant: 'info',
@@ -139,7 +149,11 @@ export function ReminderProvider({ children }: { children: ReactNode }) {
       const category = getFinanceCategory(payment.category);
       const body = `${lead}. ${formatMoney(payment.amount, payment.currency)} · ${category.label} · ${formatFinanceDate(payment.nextPaymentDate)}`;
 
-      showNotification(`Списание: ${payment.title}`, { body, tag: key });
+      void showNotification(`Списание: ${payment.title}`, {
+        body,
+        tag: key,
+        url: '/#/finance',
+      });
 
       notify({
         variant: daysLeft <= 0 ? 'error' : 'info',

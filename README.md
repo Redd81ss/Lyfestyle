@@ -21,6 +21,7 @@ npm run dev      # dev-сервер (http://localhost:5173)
 npm run build    # проверка типов + production-сборка
 npm run typecheck # только проверка типов
 npm run preview  # предпросмотр собранного приложения (http://localhost:4173)
+npm run pwa:assets # перегенерация иконок PWA из public/icon.svg
 ```
 
 ## Структура
@@ -29,10 +30,10 @@ npm run preview  # предпросмотр собранного приложе�
 src/
 ├─ app/            # провайдеры приложения и маршруты
 ├─ components/     # переиспользуемый UI-кит, layout и секции настроек
-├─ hooks/          # useSettings, useMediaQuery, useNotificationPermission
+├─ hooks/          # useSettings, useMediaQuery, useNotificationPermission, usePwa
 ├─ lib/            # утилиты (cn, даты, сведения о приложении)
 ├─ modules/        # страницы-разделы (dashboard, schedule, tasks, finance, habits, wishlist, notes, settings)
-├─ services/       # хранение, настройки, тема, уведомления — вся «бизнес-логика»
+├─ services/       # хранение, настройки, тема, уведомления, PWA — вся «бизнес-логика»
 └─ types/          # общие типы приложения
 ```
 
@@ -54,6 +55,15 @@ src/
 ## Кастомизация
 
 Тема (светлая / тёмная / системная), акцент (5 пресетов), плотность и скругление применяются через `data-*`-атрибуты на `<html>` и CSS-переменные (`--accent-primary`, `--bg-surface`, `--ui-radius-*` и т.д.). Хардкод акцентных цветов в компонентах запрещён — см. `.clinerules`.
+
+## PWA и офлайн-режим
+
+- `vite-plugin-pwa` в режиме `generateSW` (см. `vite.config.ts`) генерирует `dist/manifest.webmanifest` и Service Worker. В precache попадают HTML, JS, CSS, SVG/PNG-иконки, шрифты и манифест; `navigateFallback` позволяет открыть приложение офлайн по любому адресу.
+- Манифест: название «Personal Life OS», короткое имя «LifeOS», `display: standalone`, `orientation: portrait`, иконки 192/512 и maskable 512. Цвет `theme-color` синхронизируется со светлой/тёмной темой через `<meta name="theme-color">` при старте и при смене настроек.
+- `public/sw-notifications.js` подключается в Service Worker через `workbox.importScripts` и обрабатывает `notificationclick`: фокусирует окно приложения и открывает нужный раздел (`notification.data.url`).
+- `src/app/providers/PwaProvider.tsx` регистрирует Service Worker через `virtual:pwa-register/react`, перехватывает `beforeinstallprompt`, отслеживает `online/offline`, статус установки и новые версии. При обновлении показывает тост с кнопкой «Обновить».
+- `src/components/settings/PwaSection.tsx` — блок «Приложение и установка (PWA)» в настройках: статус установки, онлайн/офлайн, офлайн-кэш, кнопка установки, проверка обновлений и подсказка для iOS Safari («Поделиться» → «На экран „Домой“»).
+- Иконки генерируются из `public/icon.svg` через `@vite-pwa/assets-generator` и `pwa-assets.config.ts`. Повторная генерация: `npm run pwa:assets`.
 
 ## Модуль «Дашборд»
 
@@ -116,3 +126,5 @@ src/
 Этап 6: модули «Вишлист» и «Заметки» — категории и суммы желаний, карточки с фото/ценой/ссылкой/статусом; Markdown-заметки с тегами, поиском, цветом, закреплением и автосохранением.
 
 Этап 7: дашборд — приветствие и сводка дня, ближайшие события, фокус-рутины и высокоприоритетные задачи с быстрым выполнением, чек-лист привычек и списания на ближайшую неделю.
+
+Этап 8: PWA — установка на iOS/Android/ПК, офлайн-режим с Service Worker и Workbox, тост обновления версии, статус сети и установки в настройках, системные уведомления через `ServiceWorkerRegistration.showNotification()` с переходом в нужный раздел.

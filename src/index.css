@@ -1,0 +1,558 @@
+@import 'tailwindcss';
+
+/* Тёмная тема управляется атрибутом на <html>, а не системным медиазапросом. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme {
+  --font-sans:
+    'Inter', 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+}
+
+/* ------------------------------------------------------------------ *
+ * Статические токены
+ * ------------------------------------------------------------------ */
+:root {
+  /* Плотность по умолчанию — стандартная */
+  --control-height: 2.5rem;
+  --pad-card: 1.25rem;
+  --pad-row: 0.875rem;
+  --gap-stack: 0.875rem;
+  --font-size-base: 0.9375rem;
+  --nav-item-height: 2.375rem;
+
+  /* Скругления по умолчанию — средние */
+  --ui-radius-sm: 0.375rem;
+  --ui-radius-md: 0.625rem;
+  --ui-radius-lg: 0.875rem;
+  --ui-radius-xl: 1.125rem;
+
+  /* Акцент по умолчанию — синий */
+  --accent-h: 221;
+  --accent-s: 83%;
+  --accent-l: 46%;
+  --accent-l-hover: 40%;
+  --accent-contrast: #ffffff;
+
+  /* Акцентные производные */
+  --accent-primary: hsl(var(--accent-h) var(--accent-s) var(--accent-l));
+  --accent-primary-hover: hsl(var(--accent-h) var(--accent-s) var(--accent-l-hover));
+  --accent-soft: hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.12);
+  --accent-soft-strong: hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.22);
+  --accent-ring: hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.45);
+
+  /* Каркас */
+  --sidebar-width: 16.5rem;
+  --sidebar-width-collapsed: 4.75rem;
+}
+
+/* Плотность интерфейса */
+[data-density='compact'] {
+  --control-height: 2.125rem;
+  --pad-card: 0.9375rem;
+  --pad-row: 0.625rem;
+  --gap-stack: 0.625rem;
+  --font-size-base: 0.875rem;
+  --nav-item-height: 2rem;
+}
+
+/* Скругление углов */
+[data-radius='sharp'] {
+  --ui-radius-sm: 0.125rem;
+  --ui-radius-md: 0.25rem;
+  --ui-radius-lg: 0.375rem;
+  --ui-radius-xl: 0.5rem;
+}
+
+[data-radius='soft'] {
+  --ui-radius-sm: 0.625rem;
+  --ui-radius-md: 0.875rem;
+  --ui-radius-lg: 1.25rem;
+  --ui-radius-xl: 1.625rem;
+}
+
+/* Пресеты акцентного цвета */
+[data-accent='blue'] {
+  --accent-h: 221;
+  --accent-s: 83%;
+}
+[data-accent='emerald'] {
+  --accent-h: 160;
+  --accent-s: 84%;
+}
+[data-accent='violet'] {
+  --accent-h: 262;
+  --accent-s: 83%;
+}
+[data-accent='orange'] {
+  --accent-h: 25;
+  --accent-s: 95%;
+}
+[data-accent='rose'] {
+  --accent-h: 346;
+  --accent-s: 89%;
+}
+
+/* ------------------------------------------------------------------ *
+ * Светлая тема
+ * ------------------------------------------------------------------ */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  --accent-l: 46%;
+  --accent-l-hover: 40%;
+  --accent-contrast: #ffffff;
+
+  --bg-app: #f5f6f8;
+  --bg-surface: #ffffff;
+  --bg-surface-hover: #f2f3f6;
+  --bg-subtle: #eceef2;
+  --bg-elevated: #ffffff;
+  --border-subtle: #e4e6eb;
+  --border-strong: #d2d6dd;
+  --text-primary: #12141a;
+  --text-secondary: #4f5560;
+  --text-muted: #8a8f99;
+
+  --tone-success: #047857;
+  --tone-success-soft: #ecfdf5;
+  --tone-danger: #b91c1c;
+  --tone-danger-soft: #fef2f2;
+  --tone-warning: #b45309;
+  --tone-warning-soft: #fffbeb;
+
+  --shadow-card: 0 1px 2px rgba(16, 18, 24, 0.04), 0 12px 32px -20px rgba(16, 18, 24, 0.22);
+  --shadow-popover: 0 18px 48px -16px rgba(16, 18, 24, 0.3);
+  --overlay: rgba(16, 18, 24, 0.4);
+}
+
+/* ------------------------------------------------------------------ *
+ * Тёмная тема
+ * ------------------------------------------------------------------ */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --accent-l: 64%;
+  --accent-l-hover: 70%;
+  --accent-contrast: #0a0c10;
+
+  --bg-app: #0a0b0e;
+  --bg-surface: #121419;
+  --bg-surface-hover: #1a1d23;
+  --bg-subtle: #1d2027;
+  --bg-elevated: #171a20;
+  --border-subtle: #24272f;
+  --border-strong: #333844;
+  --text-primary: #f1f2f4;
+  --text-secondary: #b0b5be;
+  --text-muted: #7a808b;
+
+  --tone-success: #34d399;
+  --tone-success-soft: rgba(52, 211, 153, 0.12);
+  --tone-danger: #f87171;
+  --tone-danger-soft: rgba(248, 113, 113, 0.12);
+  --tone-warning: #fbbf24;
+  --tone-warning-soft: rgba(251, 191, 36, 0.12);
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.5), 0 16px 36px -22px rgba(0, 0, 0, 0.85);
+  --shadow-popover: 0 24px 56px -18px rgba(0, 0, 0, 0.75);
+  --overlay: rgba(3, 4, 6, 0.66);
+}
+
+/* ------------------------------------------------------------------ *
+ * Мост: CSS-переменные -> утилиты Tailwind (bg-surface, text-ink, rounded-lg…)
+ * ------------------------------------------------------------------ */
+@theme inline {
+  --color-app: var(--bg-app);
+  --color-surface: var(--bg-surface);
+  --color-surface-hover: var(--bg-surface-hover);
+  --color-subtle: var(--bg-subtle);
+  --color-elevated: var(--bg-elevated);
+  --color-line: var(--border-subtle);
+  --color-line-strong: var(--border-strong);
+  --color-ink: var(--text-primary);
+  --color-ink-soft: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+
+  --color-accent: var(--accent-primary);
+  --color-accent-hover: var(--accent-primary-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-strong: var(--accent-soft-strong);
+  --color-accent-contrast: var(--accent-contrast);
+
+  --color-success: var(--tone-success);
+  --color-success-soft: var(--tone-success-soft);
+  --color-danger: var(--tone-danger);
+  --color-danger-soft: var(--tone-danger-soft);
+  --color-warning: var(--tone-warning);
+  --color-warning-soft: var(--tone-warning-soft);
+
+  --radius-sm: var(--ui-radius-sm);
+  --radius-md: var(--ui-radius-md);
+  --radius-lg: var(--ui-radius-lg);
+  --radius-xl: var(--ui-radius-xl);
+  --radius-2xl: calc(var(--ui-radius-xl) + 0.25rem);
+  --radius-3xl: calc(var(--ui-radius-xl) + 0.5rem);
+}
+
+/* ------------------------------------------------------------------ *
+ * Базовые стили
+ * ------------------------------------------------------------------ */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border-subtle);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: var(--font-size-base);
+    line-height: 1.55;
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition:
+      background-color 180ms ease,
+      color 180ms ease;
+  }
+
+  #root {
+    min-height: 100vh;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 600;
+    letter-spacing: -0.011em;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background-color: var(--accent-soft-strong);
+    color: var(--text-primary);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Тонкие скроллбары
+ * ------------------------------------------------------------------ */
+@supports selector(::-webkit-scrollbar) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--border-strong);
+    background-clip: content-box;
+    border: 3px solid transparent;
+    border-radius: 999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--text-muted);
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Анимации
+ * ------------------------------------------------------------------ */
+@keyframes lifeos-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lifeos-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes lifeos-sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes lifeos-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@layer utilities {
+  .animate-page {
+    animation: lifeos-rise 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-overlay {
+    animation: lifeos-fade-in 160ms ease-out both;
+  }
+
+  .animate-sheet {
+    animation: lifeos-sheet-up 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-toast {
+    animation: lifeos-toast-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Семантические классы, зависящие от плотности и скругления
+ * ------------------------------------------------------------------ */
+@layer components {
+  .app-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--ui-radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+
+  .app-card-pad {
+    padding: var(--pad-card);
+  }
+
+  .app-row-pad {
+    padding-block: var(--pad-row);
+  }
+
+  .app-gap {
+    gap: var(--gap-stack);
+  }
+
+  .app-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-stack);
+  }
+
+  .app-section-head {
+    padding: calc(var(--pad-card) * 0.75) var(--pad-card);
+  }
+
+  .app-section-pad {
+    padding-inline: var(--pad-card);
+  }
+
+  .app-section-foot {
+    padding: calc(var(--pad-card) * 0.6) var(--pad-card);
+  }
+
+  .app-divide > * + * {
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .app-control-h {
+    height: var(--control-height);
+  }
+
+  .app-nav-h {
+    height: var(--nav-item-height);
+  }
+
+  .app-overlay {
+    background-color: var(--overlay);
+  }
+
+  .app-focus-ring:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+
+  /* Просмотр Markdown в модуле «Заметки» */
+  .md-preview {
+    color: var(--text-primary);
+    font-size: 0.84375rem;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+
+  .md-preview > * + * {
+    margin-top: 0.75em;
+  }
+
+  .md-preview h1 {
+    font-size: 1.375rem;
+    line-height: 1.25;
+  }
+
+  .md-preview h2 {
+    font-size: 1.1875rem;
+    line-height: 1.3;
+  }
+
+  .md-preview h3 {
+    font-size: 1.0625rem;
+    line-height: 1.35;
+  }
+
+  .md-preview h4,
+  .md-preview h5,
+  .md-preview h6 {
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .md-preview h1,
+  .md-preview h2,
+  .md-preview h3,
+  .md-preview h4,
+  .md-preview h5,
+  .md-preview h6 {
+    font-weight: 600;
+    letter-spacing: -0.011em;
+  }
+
+  .md-preview ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+
+  .md-preview ol {
+    list-style: decimal;
+    padding-left: 1.25rem;
+  }
+
+  .md-preview li + li {
+    margin-top: 0.2em;
+  }
+
+  .md-preview li::marker {
+    color: var(--text-muted);
+  }
+
+  .md-preview a {
+    color: var(--accent-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .md-preview strong {
+    font-weight: 600;
+  }
+
+  .md-preview code {
+    padding: 0.1em 0.35em;
+    border-radius: var(--ui-radius-sm);
+    background-color: var(--bg-subtle);
+    font-family: ui-monospace, SFMono-Regular, 'Cascadia Code', Consolas, monospace;
+    font-size: 0.875em;
+  }
+
+  .md-preview pre {
+    overflow-x: auto;
+    padding: 0.75rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--ui-radius-md);
+    background-color: var(--bg-subtle);
+  }
+
+  .md-preview pre code {
+    padding: 0;
+    background-color: transparent;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+  }
+
+  .md-preview blockquote {
+    padding-left: 0.75rem;
+    border-left: 3px solid var(--accent-primary);
+    color: var(--text-secondary);
+  }
+
+  .md-preview blockquote p + p {
+    margin-top: 0.4em;
+  }
+
+  .md-preview hr {
+    border: 0;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .md-preview ul:has(.md-task) {
+    padding-left: 0;
+    list-style: none;
+  }
+
+  .md-preview .md-task {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .md-preview .md-task input {
+    margin-top: 0.3rem;
+    accent-color: var(--accent-primary);
+  }
+
+}
+

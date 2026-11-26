@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru" data-theme="light" data-accent="blue" data-density="standard" data-radius="medium">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Personal Life OS — локальный персональный органайзер: расписание, задачи и цели, финансы, привычки, вишлист и заметки. Данные хранятся только на вашем устройстве."
+    />
+    <meta name="theme-color" content="#f5f6f8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Personal Life OS</title>
+    <!--
+      Анти-FOUC: тема применяется до первого кадра.
+      Ключ и значения должны совпадать с src/services/storage/keys.ts и src/services/settings/*.
+    -->
+    <script>
+      (function () {
+        var THEMES = ['light', 'dark', 'system'];
+        var ACCENTS = ['blue', 'emerald', 'violet', 'orange', 'rose'];
+        var DENSITIES = ['compact', 'standard'];
+        var RADII = ['sharp', 'medium', 'soft'];
+        var THEME_COLORS = { light: '#f5f6f8', dark: '#0a0b0e' };
+
+        function pick(value, allowed, fallback) {
+          return allowed.indexOf(value) >= 0 ? value : fallback;
+        }
+
+        try {
+          var root = document.documentElement;
+          var raw = window.localStorage.getItem('lifeos:settings');
+          var settings = raw ? JSON.parse(raw) : {};
+          if (!settings || typeof settings !== 'object') {
+            settings = {};
+          }
+
+          var theme = pick(settings.theme, THEMES, 'system');
+          var resolved = theme;
+          if (theme === 'system') {
+            resolved = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+
+          root.setAttribute('data-theme', resolved);
+          root.setAttribute('data-accent', pick(settings.accent, ACCENTS, 'blue'));
+          root.setAttribute('data-density', pick(settings.density, DENSITIES, 'standard'));
+          root.setAttribute('data-radius', pick(settings.radius, RADII, 'medium'));
+          root.style.colorScheme = resolved;
+
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) {
+            meta.setAttribute('content', THEME_COLORS[resolved]);
+          }
+        } catch (error) {
+          /* Первый запуск или localStorage недоступен — остаются значения по умолчанию из разметки. */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
